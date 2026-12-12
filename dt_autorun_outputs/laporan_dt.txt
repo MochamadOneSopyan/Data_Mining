@@ -1,0 +1,14 @@
+[PERINGATAN] Menggunakan kolom 'hasil decision tree' sebagai proxy label.
+
+File Excel: Dataset_Klasifikasi_Loyalitas_1000.xlsx
+Akurasi Uji: 1.0000
+Best Params: {'criterion': 'gini', 'max_depth': None, 'min_samples_leaf': 1, 'min_samples_split': 2}
+
+              precision    recall  f1-score   support
+
+           0     1.0000    1.0000    1.0000        73
+           1     1.0000    1.0000    1.0000       127
+
+    accuracy                         1.0000       200
+   macro avg     1.0000    1.0000    1.0000       200
+weighted avg     1.0000    1.0000    1.0000       200

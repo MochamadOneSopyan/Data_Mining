@@ -1,0 +1,14 @@
+[PERINGATAN] Menggunakan kolom 'hasil knn' sebagai proxy label.
+
+File Excel: Dataset_Klasifikasi_Loyalitas_1000.xlsx
+Akurasi Uji: 0.8800
+Best Params: {'knn__leaf_size': 15, 'knn__metric': 'minkowski', 'knn__n_neighbors': 15, 'knn__p': 1, 'knn__weights': 'distance'}
+
+              precision    recall  f1-score   support
+
+           0     0.8028    0.8507    0.8261        67
+           1     0.9225    0.8947    0.9084       133
+
+    accuracy                         0.8800       200
+   macro avg     0.8626    0.8727    0.8672       200
+weighted avg     0.8824    0.8800    0.8808       200
