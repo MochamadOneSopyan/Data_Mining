@@ -2,9 +2,9 @@
 
 Dashboard interaktif untuk tugas mata kuliah Data Mining. Isinya empat topik dari repo ini: penyaring spam, loyalitas pelanggan, segmentasi pengunjung mal, dan aturan asosiasi.
 
-![Halaman ringkasan: empat dataset sebagai lapisan tanah](docs/tangkapan-layar/ringkasan.webp)
+![Halaman ringkasan: bongkahan tambang 3D berisi 6.777 kristal](docs/tangkapan-layar/ringkasan.webp)
 
-Temanya penampang lapisan tanah. Satu butir adalah satu baris data asli, totalnya 6.777. Saat sebuah lapisan dibuka, butir yang sama bergerak menjadi titik di grafiknya.
+Temanya tambang di malam hari. Satu kristal di bongkahan 3D adalah satu baris data asli, totalnya 6.777. Saat sebuah topik dibuka, kristal yang sama terbang menjadi titik di grafiknya. Tiap topik punya satu warna permata sendiri.
 
 ## Tentang proyek ini
 
@@ -32,7 +32,7 @@ Tiga hal yang perlu diingat saat membaca hasilnya:
 
 ## Menjalankan dashboard
 
-Unduh atau clone repo ini, lalu buka `dashboard/index.html` di browser. Tidak perlu server, instalasi, atau internet.
+Unduh atau clone repo ini, lalu buka `dashboard/index.html` di browser. Tidak perlu server, instalasi, atau internet. Bongkahan 3D butuh WebGL. Kalau browser tidak mendukungnya, bongkahan disembunyikan dan bagian lain tetap berjalan.
 
 ```bash
 git clone https://github.com/MochamadOneSopyan/Data_Mining.git
@@ -107,8 +107,10 @@ Data_Mining/
 │   ├── css/gaya.css
 │   ├── js/data.js            # Data, dibuat oleh bangun_data.py
 │   ├── js/model.js           # Naive Bayes, Decision Tree, KNN, K-Means, Apriori
-│   ├── js/panggung.js        # Kanvas lapisan tanah dan grafik titik
+│   ├── js/bumi.js            # Bongkahan tambang 3D di Ringkasan
+│   ├── js/panggung.js        # Kanvas grafik titik dan gerak butirnya
 │   ├── js/app.js             # Kendali dan grafik lain
+│   ├── js/vendor/            # Three.js, lisensi MIT
 │   ├── font/                 # Geologica, lisensi SIL OFL 1.1
 │   └── bangun_data.py
 ├── docs/tangkapan-layar/     # Gambar untuk README ini
@@ -122,7 +124,7 @@ Data_Mining/
 
 ## Teknologi
 
-Python, pandas, dan scikit-learn untuk menyusun data. HTML, CSS, JavaScript, Canvas, dan SVG untuk dashboard, tanpa framework.
+Python, pandas, dan scikit-learn untuk menyusun data. HTML, CSS, JavaScript, Canvas, dan SVG untuk dashboard, tanpa framework. Three.js dipakai hanya untuk bongkahan 3D di Ringkasan.
 
 ## Sumber data
 

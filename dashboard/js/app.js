@@ -82,7 +82,7 @@
       ['path', { d: 'M3 3h12v12H3z' }], ['path', { d: 'm9 1 7 4v8l-7 4-7-4V5z' }],
     ][c % 5];
     return svg('svg', { width: ukuran, height: ukuran, viewBox: '-1 -1 20 20', 'aria-hidden': 'true' },
-      svg(bentuk[0], { ...bentuk[1], fill: kosong ? 'none' : w, stroke: kosong ? w : '#35165f', 'stroke-width': kosong ? 3 : 1.2 }));
+      svg(bentuk[0], { ...bentuk[1], fill: kosong ? 'none' : w, stroke: kosong ? w : 'none', 'stroke-width': 3 }));
   };
   const huruf = (c) => String.fromCharCode(65 + c);
 
@@ -191,9 +191,9 @@
   const lebarGrafik = (id, maks) => Math.min(maks, $(id).clientWidth || maks);
 
   const gambarPohon = (jalur) => {
-    const W = lebarGrafik('#pohon', 700);
+    const W = lebarGrafik('#pohon', 820);
     const tegak = W < 560; // Di layar sempit pohonnya turun ke bawah, bukan ke kanan.
-    const wKotak = tegak ? 210 : W * 0.255;
+    const wKotak = tegak ? Math.min(210, W - 124) : W * 0.255;
     const kotak = [];
     const garis = [];
     const dilalui = new Set(jalur);
@@ -201,9 +201,9 @@
     const gambarKotak = (s, x, y) => {
       const kena = dilalui.has(s);
       kotak.push(svg('g', {},
-        svg('rect', { x, y: y - 29, width: wKotak, height: 58, rx: 3, fill: kena ? 'var(--mineral)' : 'var(--tint)' }),
-        svg('text', { x: x + 14, y: y - 3, style: `fill:${kena ? '#fff' : 'var(--tinta)'};font-weight:600;font-size:15px` }, tanya(s)),
-        svg('text', { x: x + 14, y: y + 16, style: `fill:${kena ? '#fff' : 'var(--tinta-2)'}` }, `${s.n} pelanggan`)));
+        svg('rect', { x, y: y - 29, width: wKotak, height: 58, rx: 12, fill: kena ? 'var(--tua)' : 'var(--ruang-2)' }),
+        svg('text', { x: x + 14, y: y - 3, style: `fill:${kena ? 'var(--malam)' : 'var(--tinta)'};font-weight:600;font-size:15px` }, tanya(s)),
+        svg('text', { x: x + 14, y: y + 16, style: `fill:${kena ? 'var(--malam)' : 'var(--tinta-2)'}` }, `${s.n} pelanggan`)));
     };
     const cabang = (d, anak, label, tx, ty) => {
       const lewat = dilalui.has(anak);
@@ -252,7 +252,7 @@
   };
 
   const kurvaKnn = () => {
-    const W = lebarGrafik('#kurva-knn', 900);
+    const W = lebarGrafik('#kurva-knn', 1400);
     const H = 260;
     const x = (k) => 56 + ((k - 3) / 18) * (W - 90);
     const y = (v) => 16 + ((0.89 - v) / 0.03) * (H - 60);
@@ -264,7 +264,7 @@
     for (const [seri, warna] of [['uniform', 'var(--muda)'], ['distance', 'var(--tua)']]) {
       const t = L.kurvaKnn[seri];
       g.append(svg('path', { d: `M${t.map(([k, v]) => `${x(k)} ${y(v)}`).join('L')}`, fill: 'none', stroke: warna, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-      for (const [k, v] of t) g.append(svg('circle', { cx: x(k), cy: y(v), r: 5, fill: warna, stroke: '#fff', 'stroke-width': 2 }));
+      for (const [k, v] of t) g.append(svg('circle', { cx: x(k), cy: y(v), r: 5, fill: warna, stroke: 'var(--ruang)', 'stroke-width': 2 }));
     }
     g.append(svg('text', { x: x(15), y: y(0.8863) - 12, 'text-anchor': 'middle', class: 'kuat' }, 'k = 15, 88,6%'));
     L.kurvaKnn.distance.forEach(([k, v], i) => {
@@ -306,7 +306,7 @@
   };
 
   const gambarUmur = (ringkas) => {
-    const W = lebarGrafik('#umur', 600);
+    const W = lebarGrafik('#umur', 760);
     const jarak = 44;
     const H = ringkas.length * jarak + 40;
     const x = (u) => 40 + ((u - 15) / 58) * (W - 56);
@@ -327,7 +327,7 @@
   };
 
   const gambarElbow = () => {
-    const W = lebarGrafik('#elbow', 600);
+    const W = lebarGrafik('#elbow', 760);
     const H = 290;
     const x = (k) => 50 + ((k - 1) / 9) * (W - 76);
     const y = (v) => 14 + (1 - v / 400) * (H - 66);
@@ -340,7 +340,7 @@
       const pilih = k === st.k;
       const el = svg('g', { class: 'titik', tabindex: 0, role: 'button', 'aria-pressed': pilih, 'aria-label': `K ${k}, inersia ${angka(h.inersia, 1)}`, onclick: () => pilihK(k, true), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilihK(k, true); } } },
         svg('rect', { class: 'kena', x: x(k) - (x(2) - x(1)) / 2, y: 4, width: x(2) - x(1), height: H - 26, fill: 'transparent' }),
-        svg('circle', { cx: x(k), cy: y(h.inersia), r: pilih ? 9 : 5, fill: pilih ? 'var(--mineral)' : 'var(--tua)', stroke: '#fff', 'stroke-width': 2 }),
+        svg('circle', { cx: x(k), cy: y(h.inersia), r: pilih ? 9 : 5, fill: pilih ? 'var(--tinta)' : 'var(--tua)', stroke: 'var(--ruang)', 'stroke-width': 2 }),
         svg('text', { x: x(k), y: H - 30, 'text-anchor': 'middle', class: pilih ? 'kuat' : null }, k));
       if (pilih) el.append(svg('text', { x: x(k), y: y(h.inersia) - 18, 'text-anchor': k === 1 ? 'start' : 'middle', class: 'kuat' }, angka(h.inersia, 1)));
       g.append(denganInfo(el, `K = ${k}`, `Inersia ${angka(h.inersia, 1)}`));
@@ -359,6 +359,7 @@
         buat('span', { class: 'permata' }, permata(r.c), `${huruf(r.c)}. ${sebutan(r)}`),
         r.n, `$${angka(r.pendapatan)} ribu`, angka(r.belanja), `${angka(r.umur)} tahun`, persen(r.perempuan, 0),
       ])));
+    $('#anggota').replaceChildren(...ringkas.map((r) => buat('li', {}, permata(r.c), buat('span', {}, `${huruf(r.c)}. ${sebutan(r)}`), buat('b', {}, r.n))));
     gambarUmur(ringkas);
     if (st.hal === 'segmen') P.segarkan(lama);
   };
@@ -525,17 +526,20 @@
     if (minta === 'isi') return;
     const hal = HAL.includes(minta) ? minta : 'ringkasan';
     clearTimeout(pewaktu);
+    // Letak kristal dibaca sebelum halaman depan ditutup.
+    const asal = st.hal === 'ringkasan' && !pertama ? window.BUMI.lepas() : null;
+    window.scrollTo(0, 0);
     document.body.dataset.hal = hal;
     for (const s of $$('.hal')) s.hidden = s.dataset.hal !== hal;
-    for (const a of $$('.inti a')) {
+    for (const a of $$('.atap a')) {
       if (a.dataset.ke === hal) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     }
-    document.title = hal === 'ringkasan' ? 'Tambang Data' : `${$(`.inti a[data-ke="${hal}"]`).textContent} | Tambang Data`;
-    window.scrollTo(0, 0);
+    document.title = hal === 'ringkasan' ? 'Tambang Data' : `${$(`.menu a[data-ke="${hal}"]`).textContent} | Tambang Data`;
     if (hal === 'segmen') pilihK(st.k);
     gambarGrafik(hal);
-    P.buka(hal, pertama);
+    P.buka(hal, pertama, asal);
+    if (hal === 'ringkasan') window.BUMI.tampil();
     if (!pertama) $('main').focus({ preventScroll: true });
     pertama = false;
   };
