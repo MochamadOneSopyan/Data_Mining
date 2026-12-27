@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tambang Data</title>
+<meta name="description" content="Dashboard tugas Data Mining Mochamad One Sopyan: Naive Bayes, Decision Tree, KNN, K-Means, dan aturan asosiasi.">
+<meta name="theme-color" content="#0b0f22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 21 9 12 23 3 9z' fill='%23ffc95c'/%3E%3Cpath d='M12 1 21 9H3z' fill='%23ffe3a6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body data-hal="ringkasan">
+<a class="lewati" href="#isi">Langsung ke isi</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-spam" viewBox="0 0 24 24"><path d="M12 1 21 9 12 23 3 9z" fill="currentColor"/><path d="M12 1 21 9H3z" fill="#fff" opacity=".42"/><path d="M3 9h9v14z" fill="#fff" opacity=".16"/></symbol>
+  <symbol id="p-loyalitas" viewBox="0 0 24 24"><path d="M7 2h10l5 5v10l-5 5H7l-5-5V7z" fill="currentColor"/><path d="M7 2h10l-3 6h-4z" fill="#fff" opacity=".42"/><path d="M2 7l8 1v8l-8 1z" fill="#fff" opacity=".16"/></symbol>
+  <symbol id="p-segmen" viewBox="0 0 24 24"><path d="M12 1 21.5 6.5v11L12 23l-9.5-5.5v-11z" fill="currentColor"/><path d="M12 1 21.5 6.5 12 12 2.5 6.5z" fill="#fff" opacity=".42"/><path d="M2.5 6.5 12 12v11l-9.5-5.5z" fill="#fff" opacity=".16"/></symbol>
+  <symbol id="p-asosiasi" viewBox="0 0 24 24"><path d="M12 1 17 8v8l-5 7-5-7V8z" fill="currentColor"/><path d="M12 1 17 8H7z" fill="#fff" opacity=".42"/><path d="M7 8h5v15l-5-7z" fill="#fff" opacity=".16"/></symbol>
+</svg>
+
+<nav class="atap" aria-label="Halaman">
+  <a class="merek" href="#ringkasan" data-ke="ringkasan">Tambang Data</a>
+  <div class="menu">
+    <a class="pulang" href="#ringkasan" data-ke="ringkasan"><svg class="permata-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Ringkasan</span></a>
+    <a href="#spam" data-ke="spam"><svg class="permata-ikon" aria-hidden="true"><use href="#p-spam"/></svg><span>Spam</span></a>
+    <a href="#loyalitas" data-ke="loyalitas"><svg class="permata-ikon" aria-hidden="true"><use href="#p-loyalitas"/></svg><span>Loyalitas</span></a>
+    <a href="#segmen" data-ke="segmen"><svg class="permata-ikon" aria-hidden="true"><use href="#p-segmen"/></svg><span>Segmen</span></a>
+    <a href="#asosiasi" data-ke="asosiasi"><svg class="permata-ikon" aria-hidden="true"><use href="#p-asosiasi"/></svg><span>Asosiasi</span></a>
+  </div>
+</nav>
+
+<main id="isi" tabindex="-1">
+  <canvas id="tanah" aria-hidden="true"></canvas>
+  <div id="info" role="status" hidden></div>
+
+  <!-- Ringkasan -->
+  <section class="hal" data-hal="ringkasan">
+    <div class="atas depan">
+      <div class="kata">
+        <h1>6.777 baris data, digali sampai ketemu polanya</h1>
+        <p>Setiap kristal di bongkahan ini adalah satu baris data asli. Seret untuk memutarnya, atau pilih satu lapisan untuk melihat isinya.</p>
+        <div class="daftar-topik">
+        <a class="topik" href="#spam" data-topik="spam">
+          <svg class="permata-ikon" aria-hidden="true"><use href="#p-spam"/></svg>
+          <span><strong>Spam</strong><small>Naive Bayes, 5.572 pesan</small></span>
+          <em>98,2% pesan uji ditebak benar</em>
+        </a>
+        <a class="topik" href="#loyalitas" data-topik="loyalitas">
+          <svg class="permata-ikon" aria-hidden="true"><use href="#p-loyalitas"/></svg>
+          <span><strong>Loyalitas</strong><small>Decision Tree dan KNN, 1.000 pelanggan</small></span>
+          <em>Dua pertanyaan cukup untuk menebak</em>
+        </a>
+        <a class="topik" href="#segmen" data-topik="segmen">
+          <svg class="permata-ikon" aria-hidden="true"><use href="#p-segmen"/></svg>
+          <span><strong>Segmen</strong><small>K-Means, 200 pengunjung mal</small></span>
+          <em>Terbagi menjadi 5 kelompok</em>
+        </a>
+        <a class="topik" href="#asosiasi" data-topik="asosiasi">
+          <svg class="permata-ikon" aria-hidden="true"><use href="#p-asosiasi"/></svg>
+          <span><strong>Asosiasi</strong><small>Apriori, 5 transaksi</small></span>
+          <em>Pembeli kopi selalu membeli susu</em>
+        </a>
+        </div>
+      </div>
+      <div id="bumi" aria-hidden="true"></div>
+    </div>
+    <div class="bawah">
+      <section class="kesimpulan">
+        <h2>Kesimpulan</h2>
+        <p>Keempat topik menunjukkan pola yang jelas di datanya. Naive Bayes menebak 98,2% pesan uji dengan benar. Pada data loyalitas, jumlah pembelian dan pendapatan sudah cukup untuk menentukan label Decision Tree. Pengunjung mal terbagi menjadi lima kelompok menurut pendapatan dan skor belanja. Di contoh transaksi, pembeli kopi selalu membeli susu.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Spam -->
+  <section class="hal" data-hal="spam" hidden>
+    <div class="atas">
+      <h1 id="spam-judul"></h1>
+      <p class="sub">Naive Bayes diuji pada 1.672 pesan yang tidak dipakai saat latihan. Tiap butir adalah satu pesan, dan makin ke kanan makin mirip spam.</p>
+      <div class="papan">
+      <div class="panel layar">
+      <div class="legenda"><span><i style="--w:var(--spam-bijih)"></i>Spam</span><span><i class="bulat" style="--w:var(--spam-batu)"></i>Pesan biasa</span></div>
+      <div class="plot" role="img" aria-label="Sebaran skor spam untuk 1.672 pesan uji. Tabelnya ada di bawah."></div>
+      </div>
+      <div class="panel samping">
+        <dl class="angka" id="spam-angka"></dl>
+        <label class="geser">
+          <span>Ambang penyaring <output id="ambang-nilai"></output></span>
+          <input type="range" id="ambang" min="-40" max="40" step="1" value="0">
+          <small><span>Lebih ketat</span><span>Lebih longgar</span></small>
+        </label>
+      </div>
+      </div>
+    </div>
+    <div class="bawah">
+      <section class="dua uji panel">
+        <div>
+          <h2>Coba pesan sendiri</h2>
+          <p>Model ini belajar dari SMS berbahasa Inggris, jadi tulis pesannya dalam bahasa Inggris.</p>
+          <label for="pesan">Isi pesan</label>
+          <textarea id="pesan" rows="4" placeholder="Contoh: Congratulations! You have won a free prize"></textarea>
+          <div class="contoh" id="contoh"></div>
+        </div>
+        <div id="hasil-pesan" aria-live="polite"></div>
+      </section>
+      <section class="dua">
+        <div class="panel">
+          <h2>Kata yang paling menandai spam</h2>
+          <p>Angka menunjukkan berapa kali lebih sering kata itu muncul di spam daripada di pesan biasa, setelah penghalusan Laplace.</p>
+          <div id="kata-khas"></div>
+        </div>
+        <div class="panel">
+          <h2>Hasil pada data uji</h2>
+          <p>Mengikuti ambang yang dipilih di atas.</p>
+          <div id="matriks-spam"></div>
+          <p class="catatan" id="catatan-duplikat"></p>
+        </div>
+      </section>
+      <section class="dua">
+        <div class="panel">
+          <h2>Pesan biasa yang salah tahan</h2>
+          <p>Pada ambang 0, hanya ini yang salah.</p>
+          <ul class="pesan" id="salah-tahan"></ul>
+        </div>
+        <div class="panel">
+          <h2>Contoh spam yang lolos</h2>
+          <p>Lima dari 25 pesan yang lolos. Pesan yang vulgar tidak ditampilkan.</p>
+          <ul class="pesan" id="lolos"></ul>
+        </div>
+      </section>
+      <details class="tabel" data-tabel="spam"><summary>Lihat sebaran skor sebagai tabel</summary><div></div></details>
+    </div>
+  </section>
+
+  <!-- Loyalitas -->
+  <section class="hal" data-hal="loyalitas" hidden>
+    <div class="atas">
+      <h1 id="loyal-judul"></h1>
+      <p class="sub" id="loyal-sub"></p>
+      <div class="papan">
+      <div class="panel layar">
+      <div class="baris-kendali">
+        <fieldset class="pilih" id="mode-loyal">
+          <legend class="sr">Hasil yang ditampilkan</legend>
+          <label><input type="radio" name="mode" value="dt" checked><span>Decision Tree</span></label>
+          <label><input type="radio" name="mode" value="knn"><span>KNN</span></label>
+          <label><input type="radio" name="mode" value="beda"><span>Yang berbeda</span></label>
+        </fieldset>
+        <div class="legenda" id="legenda-loyal"></div>
+        <div class="putaran">
+          <small class="petunjuk">Seret untuk memutar</small>
+          <fieldset class="pilih dimensi">
+            <legend class="sr">Tampilan grafik</legend>
+            <label><input type="radio" name="dimensi-loyal" value="3" checked><span>3D</span></label>
+            <label><input type="radio" name="dimensi-loyal" value="2"><span>2D</span></label>
+          </fieldset>
+        </div>
+      </div>
+        <div class="plot" role="img" aria-label="Sebaran 1.000 pelanggan menurut pendapatan dan jumlah pembelian. Tabelnya ada di bawah."></div>
+      </div>
+        <form class="panel samping simulator" id="simulator" onsubmit="return false">
+          <h2>Pelanggan baru</h2>
+          <label class="geser"><span>Umur <output></output></span><input type="range" name="umur" min="20" max="60" value="35"></label>
+          <label class="geser"><span>Pendapatan <output></output></span><input type="range" name="pendapatan" min="30" max="120" value="85"></label>
+          <label class="geser"><span>Jumlah pembelian <output></output></span><input type="range" name="pembelian" min="1" max="14" value="9"></label>
+          <dl id="tebakan" aria-live="polite"></dl>
+        </form>
+      </div>
+    </div>
+    <div class="bawah">
+      <section class="dua lebar-kiri">
+        <div class="panel">
+          <h2>Jalur keputusan pelanggan ini</h2>
+          <p>Geser nilai pelanggan baru di atas, dan jalurnya ikut berubah.</p>
+          <div id="pohon"></div>
+        </div>
+        <div class="panel">
+          <h2>Kenapa Decision Tree benar 100%?</h2>
+          <p>Kolom label di file Excel cocok dengan satu aturan sederhana di seluruh 1.000 baris: pembelian lebih dari 7 dan pendapatan di atas 50 juta. Pohon keputusan menemukan kembali aturan itu.</p>
+          <p>Artinya, 100% di sini menunjukkan aturannya terbaca. Angka itu belum membuktikan model bisa menebak loyalitas pelanggan di dunia nyata.</p>
+          <h3>Pengaruh tiap kolom</h3>
+          <div id="penting"></div>
+        </div>
+      </section>
+      <section class="dua">
+        <div class="panel">
+          <h2>Decision Tree pada 200 data uji</h2>
+          <div id="matriks-dt"></div>
+        </div>
+        <div class="panel">
+          <h2>KNN pada 200 data uji</h2>
+          <div id="matriks-knn"></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Memilih jumlah tetangga KNN</h2>
+        <p>Akurasi rata-rata dari validasi silang 5 lipatan. Nilai terbaiknya k = 15 dengan bobot jarak, 88,6%.</p>
+        <div class="legenda gelap"><span><i class="garis" style="--w:var(--tua)"></i>Bobot jarak</span><span><i class="garis" style="--w:var(--muda)"></i>Bobot sama</span></div>
+        <div id="kurva-knn" class="grafik"></div>
+      </section>
+      <details class="tabel" data-tabel="loyalitas"><summary>Lihat 1.000 pelanggan sebagai tabel</summary><div></div></details>
+    </div>
+  </section>
+
+  <!-- Segmen -->
+  <section class="hal" data-hal="segmen" hidden>
+    <div class="atas">
+      <h1 id="segmen-judul"></h1>
+      <p class="sub">K-Means mengelompokkan pengunjung mal dari pendapatan dan skor belanja saja.</p>
+      <div class="papan">
+      <div class="panel layar">
+      <div class="baris-kendali">
+        <p class="petunjuk-segmen" id="arti-pusat"></p>
+        <div class="putaran">
+          <small class="petunjuk">Seret untuk memutar</small>
+          <fieldset class="pilih dimensi">
+            <legend class="sr">Tampilan grafik</legend>
+            <label><input type="radio" name="dimensi-segmen" value="3" checked><span>3D</span></label>
+            <label><input type="radio" name="dimensi-segmen" value="2"><span>2D</span></label>
+          </fieldset>
+        </div>
+      </div>
+      <div class="plot" role="img" aria-label="Sebaran 200 pengunjung mal menurut pendapatan dan skor belanja, diwarnai per kelompok. Tabelnya ada di bawah."></div>
+      </div>
+      <div class="panel samping">
+        <label class="geser">
+          <span>Jumlah kelompok (K) <output id="k-nilai"></output></span>
+          <input type="range" id="k" min="1" max="10" step="1" value="5">
+          <small><span>1</span><span>10</span></small>
+        </label>
+        <div class="putar">
+          <button type="button" id="acak">Ulangi dari titik acak</button>
+          <p id="status-putar" role="status"></p>
+        </div>
+        <ul class="anggota" id="anggota"></ul>
+      </div>
+      </div>
+    </div>
+    <div class="bawah">
+      <section class="panel">
+        <h2>Profil tiap kelompok</h2>
+        <div class="gulir" id="profil"></div>
+      </section>
+      <section class="dua">
+        <div class="panel">
+          <h2>Mencari K dengan metode elbow</h2>
+          <p>Inersia adalah total jarak kuadrat tiap orang ke pusat kelompoknya. Setelah K = 5, penurunannya melambat. Klik titik untuk memakai K itu.</p>
+          <div id="elbow" class="grafik"></div>
+        </div>
+        <div class="panel">
+          <h2>Umur di tiap kelompok</h2>
+          <p>Umur tidak dipakai untuk mengelompokkan. Garis tegak adalah rata-ratanya.</p>
+          <div id="umur" class="grafik"></div>
+        </div>
+      </section>
+      <details class="tabel" data-tabel="segmen"><summary>Lihat 200 pengunjung sebagai tabel</summary><div></div></details>
+    </div>
+  </section>
+
+  <!-- Asosiasi -->
+  <section class="hal" data-hal="asosiasi" hidden>
+    <div class="atas">
+      <h1 id="aso-judul"></h1>
+      <p class="sub">Contoh dari soal UAS: lima transaksi dan empat barang. Klik barang untuk mengubah isi belanjaan, dan aturannya dihitung ulang.</p>
+      <div class="papan">
+      <div class="struk" id="struk"></div>
+      <div class="panel samping">
+        <label class="geser"><span>Support minimum <output id="sup-nilai"></output></span><input type="range" id="sup" min="20" max="100" step="20" value="40"></label>
+        <label class="geser"><span>Confidence minimum <output id="conf-nilai"></output></span><input type="range" id="conf" min="0" max="100" step="5" value="60"></label>
+        <button type="button" id="ulang-aso">Kembalikan data awal</button>
+      </div>
+      </div>
+    </div>
+    <div class="bawah">
+      <section class="panel">
+        <h2>Peta aturan antarbarang</h2>
+        <p>Garis menyala berarti pembelian barang pertama menaikkan peluang barang kedua (lift di atas 1). Cahayanya bergerak ke barang kedua, dan garis yang tebal berarti confidence-nya tinggi.</p>
+        <div id="peta" class="grafik"></div>
+      </section>
+      <section class="panel">
+        <h2>Aturan yang terbentuk</h2>
+        <p id="aso-catatan"></p>
+        <div class="gulir" id="aturan"></div>
+      </section>
+      <section class="dua">
+        <div class="panel">
+          <h2>Barang yang sering muncul bersama</h2>
+          <div id="himpunan"></div>
+        </div>
+        <div class="panel">
+          <h2>Cara membaca angkanya</h2>
+          <dl class="arti">
+            <dt>Support</dt><dd>Seberapa sering barang-barang itu muncul bersama di semua transaksi.</dd>
+            <dt>Confidence</dt><dd>Dari pembeli barang pertama, berapa bagian yang juga membeli barang kedua.</dd>
+            <dt>Lift</dt><dd>Perbandingan dengan kebetulan. Di atas 1 berarti barangnya saling mendorong. Di bawah 1 berarti barang kedua justru lebih jarang dibeli bersama barang pertama.</dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<noscript>Dashboard ini membutuhkan JavaScript.</noscript>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/panggung.js"></script>
+<script src="js/bumi.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
