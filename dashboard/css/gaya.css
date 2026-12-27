@@ -60,7 +60,7 @@ main:focus { outline: 0; }
 .permata-ikon { width: 22px; height: 22px; flex: none; color: var(--tua); }
 
 /* Navigasi */
-.atap { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px var(--tepi); background: linear-gradient(var(--malam) 30%, transparent); }
+.atap { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px var(--tepi); background: linear-gradient(var(--malam) 72%, transparent); }
 .atap a { color: var(--tinta-2); text-decoration: none; }
 .merek { font-size: 1.15rem; font-weight: 640; letter-spacing: -.02em; padding: 8px 0; }
 .atap .merek { color: var(--tinta); }
@@ -90,7 +90,7 @@ main { position: relative; }
 .topik.sorot .permata-ikon { transform: scale(1.18) rotate(-8deg); }
 #bumi { position: relative; align-self: stretch; min-height: 420px; margin-right: calc(var(--tepi) * -.6); }
 #bumi canvas { position: absolute; inset: 0; display: block; touch-action: pan-y; mask: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent), linear-gradient(transparent, #000 8%, #000 94%, transparent); mask-composite: intersect; }
-.kredit { max-width: 84ch; color: var(--tinta-2); font-size: .94rem; }
+.kesimpulan p { max-width: 78ch; margin-top: 8px; color: var(--tinta-2); }
 
 /* Papan utama tiap topik */
 .panel { background: var(--ruang); border-radius: 22px; padding: clamp(18px, 2vw, 28px); min-width: 0; }
