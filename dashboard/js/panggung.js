@@ -1,5 +1,6 @@
 /* Kanvas grafik titik. Satu butir = satu baris data. Saat Ringkasan ditinggalkan,
-   butir berangkat dari letak kristalnya di bumi.js menuju titik di grafik. */
+   butir berangkat dari letak kristalnya di bumi.js menuju titik di grafik.
+   Loyalitas dan Segmen juga punya tampilan 3D, dihitung di sini tanpa WebGL. */
 (() => {
   const D = window.DATA;
   const M = window.MODEL;
@@ -26,7 +27,7 @@
   const acak = M.acakBerbenih(7);
   const butir = Array.from({ length: N }, () => ({
     x: 0, y: 0, r: 0, sx: 0, sy: 0, sr: 0, tx: 0, ty: 0, tr: 0,
-    w: 0, tw: 0, b: 0, tb: 0, kosong: false, tkosong: false,
+    x0: 0, y0: 0, z: 0, d3: [0, 0, 0], r3: 0, w: 0, tw: 0, b: 0, tb: 0, kosong: false, tkosong: false,
     tunda: acak(), a: acak(), c: acak(),
   }));
   butir.forEach((g, i) => {
@@ -40,7 +41,7 @@
 
   const keadaan = {
     hal: 'ringkasan', ambang: 0, mode: 'dt', pelanggan: [35, 85, 9], tetangga: [],
-    label: D.segmen.hasil[4].label, k: 5, pusat: [],
+    label: D.segmen.hasil[4].label, k: 5, pusat: [], tiga: true, pesan: null,
   };
 
   let lebar = 0;
@@ -61,6 +62,8 @@
   const sembunyikanSemua = () => {
     for (const g of butir) g.tr = 0;
   };
+
+  window.addEventListener('scroll', () => berayun() && jalan(), { passive: true });
 
   const kotakPlot = () => {
     const el = aktif().querySelector('.plot');
@@ -124,6 +127,8 @@
       g.ty = skala.y(b[2]) + batasi(geser * r * 1.7, -h / 30, h / 30);
       const ore = keadaan.mode === 'beda' ? L.dt[i] !== L.knn[i] : L[keadaan.mode][i] === '1';
       g.tr = ore ? r * 1.2 : keadaan.mode === 'beda' ? r * 0.7 : r;
+      g.r3 = g.tr * 0.95;
+      g.d3 = [b[1], b[2] + (g.c - 0.5) * 0.55, b[0] + (g.a - 0.5) * 0.7];
       g.tw = ore ? W.loyalBijih : W.loyalBatu;
       g.tb = ore ? 1 : 2;
       g.tkosong = false;
@@ -147,6 +152,8 @@
       g.tx = skala.x(b[2]);
       g.ty = skala.y(b[3]);
       g.tr = r;
+      g.r3 = r;
+      g.d3 = [b[2], b[3], b[1]];
       g.tw = W.permata + (c % 5);
       g.tb = BENTUK_KLASTER[c % 5];
       g.tkosong = c >= 5;
@@ -165,6 +172,74 @@
       g.tb = 1;
       g.tkosong = false;
     });
+  };
+
+  /* ---------- Ruang 3D ---------- */
+
+  // Sumbu x, y (tegak), dan z (umur) untuk tiap halaman yang punya tampilan 3D.
+  const RUANG3 = {
+    loyalitas: {
+      x: { batas: [28, 122], garis: [30, 50, 70, 90, 110], nama: 'Pendapatan (juta)' },
+      y: { batas: [0.5, 14.5], garis: [2, 5, 8, 11, 14], nama: 'Jumlah pembelian' },
+      z: { batas: [18, 62], garis: [20, 30, 40, 50, 60], nama: 'Umur' },
+    },
+    segmen: {
+      x: { batas: [10, 140], garis: [20, 60, 100, 140], nama: 'Pendapatan (ribu dolar)' },
+      y: { batas: [0, 100], garis: [0, 25, 50, 75, 100], nama: 'Skor belanja' },
+      z: { batas: [15, 73], garis: [20, 30, 40, 50, 60, 70], nama: 'Umur' },
+    },
+  };
+  const DUDUK = { yaw: 0.5, pitch: 0.26 };
+  const mata = { yaw: DUDUK.yaw, pitch: DUDUK.pitch, waktu: 0, lalu: 0, tarik: null };
+  const kubus = { cx: 0, cy: 0, a: 1, b: 1, c: 1, jauh: 1, cy1: 1, sy1: 0, cp: 1, sp: 0 };
+  const tiga = () => keadaan.tiga && Boolean(RUANG3[keadaan.hal]);
+
+  const siapkanKubus = () => {
+    const { w, h } = area;
+    kubus.a = Math.min(w * 0.335, h * 0.72);
+    kubus.b = h * (lebar < 760 ? 0.33 : 0.29);
+    kubus.c = kubus.a * 0.74;
+    kubus.cx = area.x + w / 2 + 8;
+    kubus.cy = area.y + h * 0.465;
+    kubus.jauh = kubus.a * 6;
+    const yaw = mata.yaw + (tenang.matches ? 0 : Math.sin(mata.waktu / 4200) * 0.26);
+    kubus.cy1 = Math.cos(yaw);
+    kubus.sy1 = Math.sin(yaw);
+    kubus.cp = Math.cos(mata.pitch);
+    kubus.sp = Math.sin(mata.pitch);
+    // Saat dimiringkan, kubus dikecilkan supaya tetap muat di bidangnya.
+    const separuh = kubus.b * kubus.cp + (kubus.a * Math.abs(kubus.sy1) + kubus.c * Math.abs(kubus.cy1)) * kubus.sp;
+    const muat = Math.min(1, (h * 0.46) / separuh);
+    for (const k of ['a', 'b', 'c', 'jauh']) kubus[k] *= muat;
+  };
+  // Dari satuan kubus (-1 sampai 1) ke layar. Hasil z positif berarti lebih jauh.
+  const layar = (u, v, n) => {
+    const X = u * kubus.a;
+    const Y = v * kubus.b;
+    const Z = n * kubus.c;
+    const x1 = X * kubus.cy1 - Z * kubus.sy1;
+    const z1 = X * kubus.sy1 + Z * kubus.cy1;
+    const y2 = Y * kubus.cp + z1 * kubus.sp;
+    const z2 = z1 * kubus.cp - Y * kubus.sp;
+    const f = kubus.jauh / (kubus.jauh + z2);
+    return { x: kubus.cx + x1 * f, y: kubus.cy - y2 * f, z: z2 / kubus.a, f };
+  };
+  const satuan = (s, v) => ((v - s.batas[0]) / (s.batas[1] - s.batas[0])) * 2 - 1;
+  const titik3 = (x, y, z) => {
+    const s = RUANG3[keadaan.hal];
+    return layar(satuan(s.x, x), satuan(s.y, y), satuan(s.z, z));
+  };
+  const tataTiga = () => {
+    siapkanKubus();
+    const i = HALAMAN.indexOf(keadaan.hal);
+    for (let j = AWAL[i]; j < AWAL[i + 1]; j++) {
+      const g = butir[j];
+      const p = titik3(...g.d3);
+      g.tx = p.x;
+      g.ty = p.y;
+      g.tr = g.r3 * p.f ** 2;
+      g.z = p.z;
+    }
   };
 
   /* ---------- Gambar ---------- */
@@ -230,6 +305,120 @@
     tulis(judulY, skala.kiri - 28, skala.atas - 14, { rata: 'left' });
   };
 
+  const jalur = (titik, warna, tebal, putus = [], isi = null) => {
+    ctx.beginPath();
+    titik.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y));
+    if (isi) {
+      ctx.closePath();
+      ctx.fillStyle = isi;
+      ctx.fill();
+    }
+    if (!warna) return;
+    ctx.strokeStyle = warna;
+    ctx.lineWidth = tebal;
+    ctx.setLineDash(putus);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+
+  // Lantai, dua dinding belakang, dan angka sumbu di sisi yang menghadap pembaca.
+  const latarTiga = () => {
+    const s = RUANG3[keadaan.hal];
+    const belakangX = layar(1, 0, 0).z > layar(-1, 0, 0).z ? 1 : -1;
+    const belakangZ = layar(0, 0, 1).z > layar(0, 0, -1).z ? 1 : -1;
+    const bidang = (sudut, isi) => jalur([...sudut, sudut[0]].map((t) => layar(...t)), KISI, 1, [], isi);
+    bidang([[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], 'rgba(142,166,255,.07)');
+    bidang([[belakangX, -1, -1], [belakangX, 1, -1], [belakangX, 1, 1], [belakangX, -1, 1]], 'rgba(142,166,255,.035)');
+    bidang([[-1, -1, belakangZ], [-1, 1, belakangZ], [1, 1, belakangZ], [1, -1, belakangZ]], 'rgba(142,166,255,.035)');
+    for (const v of s.x.garis) {
+      const u = satuan(s.x, v);
+      jalur([layar(u, -1, -belakangZ), layar(u, -1, belakangZ), layar(u, 1, belakangZ)], KISI, 1);
+      const p = layar(u, -1.0, -belakangZ * 1.16);
+      tulis(v, p.x, p.y, { dasar: 'middle' });
+    }
+    const sempit = lebar < 760;
+    for (const v of s.z.garis.filter((_, i) => !sempit || i % 2 === 0)) {
+      const n = satuan(s.z, v);
+      jalur([layar(-belakangX, -1, n), layar(belakangX, -1, n), layar(belakangX, 1, n)], KISI, 1);
+      const p = layar(-belakangX * 1.12, -1.0, n);
+      tulis(v, p.x, p.y, { dasar: 'middle' });
+    }
+    for (const v of s.y.garis) {
+      const t = satuan(s.y, v);
+      jalur([layar(-belakangX, t, belakangZ), layar(belakangX, t, belakangZ), layar(belakangX, t, -belakangZ)], KISI, 1);
+      const [p, rata] = belakangX > 0 ? [layar(-1, t, belakangZ), 'right'] : [layar(1, t, belakangZ), 'left'];
+      tulis(v, p.x + (rata === 'right' ? -10 : 10), p.y, { rata, dasar: 'middle' });
+    }
+    const nx = layar(0, -1, -belakangZ * 1.42);
+    const nz = layar(-belakangX * 1.36, -1, 0);
+    // Judul sumbu ditahan di dalam bidang supaya tidak terpotong di layar sempit.
+    const judul = (teks, x, y) => {
+      ctx.font = '400 13px Geologica, sans-serif';
+      const p = ctx.measureText(teks).width / 2;
+      tulis(teks, batasi(x, area.x + p, area.x + area.w - p), Math.min(y, area.y + area.h - 4), { warna: '#d5d9f0', dasar: 'middle' });
+    };
+    judul(s.x.nama, nx.x, nx.y + (sempit ? 26 : 16));
+    judul(s.z.nama, nz.x, nz.y + (sempit ? 26 : 16));
+    const ny = layar(belakangX > 0 ? -1 : 1, 1, belakangZ);
+    judul(s.y.nama, ny.x, ny.y - 18);
+    if (keadaan.hal === 'loyalitas' && keadaan.mode === 'dt') {
+      const [x0, x1, y0, y1] = [50.5, 122, 7.5, 14.5];
+      const kaca = 'rgba(63,224,181,.09)';
+      for (const [q, isi] of [
+        [[[x0, y0, 18], [x0, y1, 18], [x0, y1, 62], [x0, y0, 62]], kaca],
+        [[[x0, y0, 18], [x1, y0, 18], [x1, y0, 62], [x0, y0, 62]], kaca],
+      ]) jalur(q.map((t) => titik3(...t)), null, 0, [], isi);
+    }
+  };
+
+  const lencana = (p, teks) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 10, 0, 6.2832);
+    ctx.fillStyle = RUANG;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, 6.2832);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    const kiri = p.x > area.x + area.w - 150;
+    tulis(teks, p.x + (kiri ? -18 : 18), p.y + 5, { rata: kiri ? 'right' : 'left', tebal: true, warna: '#fff', alas: 'rgba(21,26,53,.88)' });
+  };
+
+  const depanTiga = {
+    loyalitas() {
+      const [u, p, n] = keadaan.pelanggan;
+      const aku = titik3(p, n, u);
+      if (keadaan.mode === 'dt') {
+        const [x0, x1, y0, y1] = [50.5, 122, 7.5, 14.5];
+        const g = (...q) => jalur(q.map((t) => titik3(...t)), '#fff', 1.5, [6, 4]);
+        g([x0, y0, 18], [x0, y0, 62], [x1, y0, 62], [x1, y0, 18], [x0, y0, 18], [x0, y1, 18], [x0, y1, 62], [x0, y0, 62]);
+      }
+      if (keadaan.mode === 'knn') {
+        for (const t of keadaan.tetangga) {
+          const g = butir[AWAL[1] + t.id];
+          ruas(aku.x, aku.y, g.x, g.y, 'rgba(255,255,255,.8)', 1.4);
+        }
+      }
+      // Garis tegak ke lantai membantu membaca letak pelanggan.
+      const lantai = titik3(p, 0.5, u);
+      ruas(aku.x, aku.y, lantai.x, lantai.y, 'rgba(255,255,255,.55)', 1.2, [2, 4]);
+      lencana(aku, 'Pelanggan baru');
+    },
+    // Umur tidak dipakai K-Means, jadi pusatnya berupa garis di sepanjang sumbu umur.
+    segmen() {
+      const [z0, z1] = RUANG3.segmen.z.batas;
+      keadaan.pusat.forEach(([p, s], i) => {
+        const ujung = [titik3(p, s, z0), titik3(p, s, z1)].sort((a, b) => a.z - b.z);
+        ruas(ujung[0].x, ujung[0].y, ujung[1].x, ujung[1].y, RUANG, 5);
+        ruas(ujung[0].x, ujung[0].y, ujung[1].x, ujung[1].y, 'rgba(255,255,255,.8)', 2);
+        tulis(String.fromCharCode(65 + i), ujung[0].x, ujung[0].y + 5, { tebal: true, ukuran: 15, warna: '#fff', alas: 'rgba(21,26,53,.92)' });
+      });
+    },
+  };
+
   const latar = {
     spam() {
       const { x, dasar, atas } = skala;
@@ -261,6 +450,17 @@
       ruas(t, skala.atas, t, skala.dasar, '#fff', 1.5, [6, 4]);
       const diKiri = t > area.x + area.w - 110;
       tulis('Ditahan', t + (diKiri ? -10 : 10), skala.atas + 15, { rata: diKiri ? 'right' : 'left', tebal: true, warna: '#fff' });
+      if (keadaan.pesan === null) return;
+      const x = batasi(skala.x(keadaan.pesan), area.x + 8, area.x + area.w - 8);
+      const y = skala.atas + 52;
+      ruas(x, y, x, skala.dasar, 'rgba(255,255,255,.5)', 1.2, [2, 4]);
+      ctx.drawImage(cahaya(WARNA[W.spamBijih]), x - 26, y - 26, 52, 52);
+      ctx.beginPath();
+      jejak({ x, y, r: 9, b: 1 });
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      const balik = x > area.x + area.w - 160;
+      tulis('Pesan yang diuji', x + (balik ? -16 : 16), y + 5, { rata: balik ? 'right' : 'left', tebal: true, warna: '#fff', alas: 'rgba(28,34,68,.88)' });
     },
     loyalitas() {
       const [, p, n] = keadaan.pelanggan;
@@ -303,17 +503,77 @@
     },
   };
 
+  // Sinar lembut di belakang permata, digambar sekali untuk tiap warna.
+  const sinar = new Map();
+  const cahaya = (warna) => {
+    if (!sinar.has(warna)) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const k = c.getContext('2d');
+      const g = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, `${warna}a0`);
+      g.addColorStop(0.35, `${warna}38`);
+      g.addColorStop(1, `${warna}00`);
+      k.fillStyle = g;
+      k.fillRect(0, 0, 64, 64);
+      sinar.set(warna, c);
+    }
+    return sinar.get(warna);
+  };
+  const gambarSinar = () => {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5;
+    for (const g of butir) {
+      if (g.r < 1.4 || g.w === W.spamBatu || g.w === W.loyalBatu) continue;
+      const r = g.r * 3.4;
+      ctx.drawImage(cahaya(WARNA[g.w]), g.x - r, g.y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  // Ekor cahaya saat butir terbang ke halaman lain.
+  const gambarEkor = () => {
+    const kelompok = new Map();
+    for (const g of butir) {
+      if (g.r < 0.4 || Math.abs(g.x - g.x0) + Math.abs(g.y - g.y0) < 4) continue;
+      if (!kelompok.has(g.w)) kelompok.set(g.w, []);
+      kelompok.get(g.w).push(g);
+    }
+    ctx.lineCap = 'round';
+    for (const [w, isi] of kelompok) {
+      for (const [panjang, alfa] of [[3.2, 0.16], [1.5, 0.3]]) {
+        ctx.beginPath();
+        for (const g of isi) {
+          ctx.moveTo(g.x, g.y);
+          ctx.lineTo(g.x - (g.x - g.x0) * panjang, g.y - (g.y - g.y0) * panjang);
+        }
+        ctx.globalAlpha = alfa;
+        ctx.strokeStyle = WARNA[w];
+        ctx.lineWidth = w === W.spamBatu || w === W.loyalBatu ? 1.4 : 2.6;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'butt';
+  };
+
+  const LAPIS_JAUH = 5;
   const gambarButir = (cincin) => {
+    const dalam = tiga();
     const kelompok = new Map();
     for (let i = 0; i < N; i++) {
       const g = butir[i];
       if (g.r < 0.25) continue;
-      const kunci = g.w * 2 + (g.kosong ? 1 : 0);
+      // Di ruang 3D, butir yang jauh digambar lebih dulu dan lebih redup.
+      const dekat = dalam ? batasi(Math.floor((0.5 - g.z * 0.42) * LAPIS_JAUH), 0, LAPIS_JAUH - 1) : 0;
+      const kunci = dekat * 100 + g.w * 2 + (g.kosong ? 1 : 0);
       if (!kelompok.has(kunci)) kelompok.set(kunci, []);
       kelompok.get(kunci).push(g);
     }
     for (const [kunci, isi] of [...kelompok].sort((a, b) => a[0] - b[0])) {
-      const warna = WARNA[kunci >> 1];
+      const warna = WARNA[(kunci % 100) >> 1];
+      ctx.globalAlpha = dalam ? 0.42 + (0.58 * Math.floor(kunci / 100)) / (LAPIS_JAUH - 1) : 1;
       ctx.beginPath();
       for (const g of isi) jejak(g);
       if (cincin) {
@@ -342,20 +602,25 @@
         ctx.fill();
       }
     }
+    ctx.globalAlpha = 1;
   };
 
   const gambar = (muncul) => {
     const hal = keadaan.hal;
     ctx.clearRect(0, 0, lebar, tinggi);
-    if (latar[hal]) {
+    const dalam = tiga();
+    const [bawah, atas] = dalam ? [latarTiga, depanTiga[hal]] : [latar[hal], depan[hal]];
+    if (bawah) {
       ctx.globalAlpha = muncul;
-      latar[hal]();
+      bawah();
       ctx.globalAlpha = 1;
     }
+    if (pindahHalaman) gambarEkor();
+    gambarSinar();
     gambarButir(hal === 'segmen' && muncul === 1 ? RUANG : null);
-    if (depan[hal]) {
+    if (atas) {
       ctx.globalAlpha = muncul;
-      depan[hal]();
+      atas();
       ctx.globalAlpha = 1;
     }
     if (sorot >= 0) {
@@ -371,12 +636,28 @@
   /* ---------- Gerak ---------- */
 
   let pindahHalaman = false;
+  let bingkai = 0;
+  const jalan = () => {
+    bingkai ||= requestAnimationFrame(langkah);
+  };
+  // Ruang 3D terus berayun pelan selama grafiknya terlihat dan tidak sedang dibaca.
+  const berayun = () => tiga() && !tenang.matches && window.scrollY < area.y + area.h;
+
   const langkah = (t) => {
+    bingkai = 0;
+    if (tiga()) {
+      const lewat = Math.min(50, t - mata.lalu);
+      mata.lalu = t;
+      if (sorot < 0 && !mata.tarik) mata.waktu += lewat;
+      tataTiga();
+    }
     const total = durasi * (pindahHalaman ? 1.45 : 1);
     const lalu = t - mulai;
     for (const g of butir) {
       const p = batasi((lalu - (pindahHalaman ? g.tunda * durasi * 0.45 : 0)) / durasi, 0, 1);
       const q = halus(p);
+      g.x0 = g.x;
+      g.y0 = g.y;
       g.x = g.sx + (g.tx - g.sx) * q;
       g.y = g.sy + (g.ty - g.sy) * q;
       g.r = g.sr + (g.tr - g.sr) * q;
@@ -391,7 +672,8 @@
     if (selesai) {
       bergerak = false;
       pindahHalaman = false;
-    } else requestAnimationFrame(langkah);
+    }
+    if (bergerak || berayun()) jalan();
   };
 
   const tuju = (lama, pindah = false) => {
@@ -412,10 +694,8 @@
       langkah(performance.now());
       return;
     }
-    if (!bergerak) {
-      bergerak = true;
-      requestAnimationFrame(langkah);
-    }
+    bergerak = true;
+    jalan();
   };
 
   const ukur = () => {
@@ -439,6 +719,7 @@
     if (i < 0) return;
     kotakPlot();
     [tataSpam, tataLoyal, tataSegmen, tataAso][i]();
+    if (tiga()) tataTiga();
   };
 
   const buka = (hal, langsung, asal) => {
@@ -476,7 +757,7 @@
   };
   // Hanya menggambar ulang garis bantu, misalnya saat ambang digeser.
   const lukis = () => {
-    if (!bergerak) gambar(1);
+    if (!bergerak && !bingkai) gambar(1);
   };
 
   /* ---------- Sorot ---------- */
@@ -503,7 +784,7 @@
 
   const cari = (e) => {
     const hal = keadaan.hal;
-    if (!isiInfo[hal] || bergerak) return;
+    if (!isiInfo[hal] || bergerak || mata.tarik?.jauh > 6) return;
     const m = kanvas.getBoundingClientRect();
     const x = e.clientX - m.left;
     const y = e.clientY - m.top;
@@ -513,7 +794,8 @@
     for (let j = AWAL[i]; j < AWAL[i + 1]; j++) {
       const g = butir[j];
       if (g.r < 0.25) continue;
-      const d = (g.x - x) ** 2 + (g.y - y) ** 2;
+      // Di ruang 3D, butir yang lebih dekat ke pembaca didahulukan.
+      const d = (g.x - x) ** 2 + (g.y - y) ** 2 + (tiga() ? (g.z + 1.5) * 14 : 0);
       if (d < dekat) {
         dekat = d;
         kena = j;
@@ -548,7 +830,35 @@
     el.addEventListener('pointermove', cari);
     el.addEventListener('pointerdown', cari);
     el.addEventListener('pointerleave', lepas);
+    // Seret untuk memutar ruang 3D.
+    el.addEventListener('pointerdown', (e) => {
+      if (!tiga()) return;
+      mata.tarik = { x: e.clientX, y: e.clientY, jauh: 0, id: e.pointerId };
+    });
+    el.addEventListener('pointermove', (e) => {
+      const k = mata.tarik;
+      if (!k) return;
+      const [dx, dy] = [e.clientX - k.x, e.clientY - k.y];
+      Object.assign(k, { x: e.clientX, y: e.clientY, jauh: k.jauh + Math.abs(dx) + Math.abs(dy) });
+      if (k.jauh < 6) return;
+      if (!el.hasPointerCapture(k.id)) el.setPointerCapture(k.id);
+      lepas();
+      mata.yaw += dx / 170;
+      mata.pitch = batasi(mata.pitch + (e.pointerType === 'touch' ? 0 : dy / 260), 0.06, 0.95);
+      jalan();
+    });
   }
+  const selesaiTarik = () => { mata.tarik = null; };
+  window.addEventListener('pointerup', selesaiTarik);
+  window.addEventListener('pointercancel', selesaiTarik);
+
+  const ubahDimensi = (v) => {
+    keadaan.tiga = v;
+    Object.assign(mata, DUDUK, { waktu: 0 });
+    if (!RUANG3[keadaan.hal]) return;
+    tata();
+    tuju(900, true);
+  };
 
   let jeda;
   new ResizeObserver(() => {
@@ -559,5 +869,5 @@
   }).observe(document.querySelector('main'));
   document.fonts?.ready.then(() => segarkan(0));
 
-  window.PANGGUNG = { keadaan, buka, segarkan, lukis, PERMATA, HALAMAN };
+  window.PANGGUNG = { keadaan, buka, segarkan, lukis, ubahDimensi, PERMATA, HALAMAN };
 })();

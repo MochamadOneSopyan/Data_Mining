@@ -39,7 +39,7 @@
     <div class="atas depan">
       <div class="kata">
         <h1>6.777 baris data, digali sampai ketemu polanya</h1>
-        <p>Setiap kristal di bongkahan ini adalah satu baris data asli. Pilih satu lapisan untuk melihat isinya.</p>
+        <p>Setiap kristal di bongkahan ini adalah satu baris data asli. Seret untuk memutarnya, atau pilih satu lapisan untuk melihat isinya.</p>
         <div class="daftar-topik">
         <a class="topik" href="#spam" data-topik="spam">
           <svg class="permata-ikon" aria-hidden="true"><use href="#p-spam"/></svg>
@@ -145,6 +145,14 @@
           <label><input type="radio" name="mode" value="beda"><span>Yang berbeda</span></label>
         </fieldset>
         <div class="legenda" id="legenda-loyal"></div>
+        <div class="putaran">
+          <small class="petunjuk">Seret untuk memutar</small>
+          <fieldset class="pilih dimensi">
+            <legend class="sr">Tampilan grafik</legend>
+            <label><input type="radio" name="dimensi-loyal" value="3" checked><span>3D</span></label>
+            <label><input type="radio" name="dimensi-loyal" value="2"><span>2D</span></label>
+          </fieldset>
+        </div>
       </div>
         <div class="plot" role="img" aria-label="Sebaran 1.000 pelanggan menurut pendapatan dan jumlah pembelian. Tabelnya ada di bawah."></div>
       </div>
@@ -196,9 +204,20 @@
   <section class="hal" data-hal="segmen" hidden>
     <div class="atas">
       <h1 id="segmen-judul"></h1>
-      <p class="sub">K-Means mengelompokkan pengunjung mal dari pendapatan dan skor belanja saja. Tanda silang adalah pusat kelompok.</p>
+      <p class="sub">K-Means mengelompokkan pengunjung mal dari pendapatan dan skor belanja saja.</p>
       <div class="papan">
       <div class="panel layar">
+      <div class="baris-kendali">
+        <p class="petunjuk-segmen" id="arti-pusat"></p>
+        <div class="putaran">
+          <small class="petunjuk">Seret untuk memutar</small>
+          <fieldset class="pilih dimensi">
+            <legend class="sr">Tampilan grafik</legend>
+            <label><input type="radio" name="dimensi-segmen" value="3" checked><span>3D</span></label>
+            <label><input type="radio" name="dimensi-segmen" value="2"><span>2D</span></label>
+          </fieldset>
+        </div>
+      </div>
       <div class="plot" role="img" aria-label="Sebaran 200 pengunjung mal menurut pendapatan dan skor belanja, diwarnai per kelompok. Tabelnya ada di bawah."></div>
       </div>
       <div class="panel samping">
@@ -251,6 +270,11 @@
       </div>
     </div>
     <div class="bawah">
+      <section class="panel">
+        <h2>Peta aturan antarbarang</h2>
+        <p>Garis menyala berarti pembelian barang pertama menaikkan peluang barang kedua (lift di atas 1). Cahayanya bergerak ke barang kedua, dan garis yang tebal berarti confidence-nya tinggi.</p>
+        <div id="peta" class="grafik"></div>
+      </section>
       <section class="panel">
         <h2>Aturan yang terbentuk</h2>
         <p id="aso-catatan"></p>

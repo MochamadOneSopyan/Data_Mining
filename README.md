@@ -4,7 +4,9 @@ Dashboard interaktif untuk tugas mata kuliah Data Mining. Isinya empat topik dar
 
 ![Halaman ringkasan: bongkahan tambang 3D berisi 6.777 kristal](docs/tangkapan-layar/ringkasan.webp)
 
-Temanya tambang di malam hari. Satu kristal di bongkahan 3D adalah satu baris data asli, totalnya 6.777. Saat sebuah topik dibuka, kristal yang sama terbang menjadi titik di grafiknya. Tiap topik punya satu warna permata sendiri.
+![Kristal beterbangan lalu menyusun bongkahan](docs/tangkapan-layar/pembukaan.webp)
+
+Temanya tambang di malam hari. Satu kristal di bongkahan 3D adalah satu baris data asli, totalnya 6.777. Bongkahannya bisa diputar, dan kristal di dekat kursor menyala seperti terkena senter penambang. Saat sebuah topik dibuka, kristal yang sama terbang menjadi titik di grafiknya. Tiap topik punya satu warna permata sendiri.
 
 ## Tentang proyek ini
 
@@ -44,15 +46,15 @@ git clone https://github.com/MochamadOneSopyan/Data_Mining.git
 
 ![Sebaran skor 1.672 pesan uji](docs/tangkapan-layar/spam.webp)
 
-Geser ambang penyaring, dan akurasi, presisi, recall, F1, serta matriksnya dihitung ulang. Pesan sendiri juga bisa diuji. Dashboard menunjukkan kata mana yang mendorong ke spam dan mana yang mendorong ke pesan biasa. Datanya SMS berbahasa Inggris, jadi pesannya perlu berbahasa Inggris.
+Geser ambang penyaring, dan akurasi, presisi, recall, F1, serta matriksnya dihitung ulang. Pesan sendiri juga bisa diuji, dan letak skornya langsung muncul di grafik. Dashboard menunjukkan kata mana yang mendorong ke spam dan mana yang mendorong ke pesan biasa. Datanya SMS berbahasa Inggris, jadi pesannya perlu berbahasa Inggris.
 
 ![Menguji pesan sendiri](docs/tangkapan-layar/uji-pesan.webp)
 
 ### Loyalitas
 
-![Batas Decision Tree](docs/tangkapan-layar/loyalitas.webp)
+![Daerah loyal Decision Tree dalam ruang 3D](docs/tangkapan-layar/loyalitas.webp)
 
-Atur umur, pendapatan, dan jumlah pembelian seorang pelanggan baru, lalu bandingkan tebakan Decision Tree dan KNN. Pada mode KNN, garis menunjukkan 15 tetangga terdekatnya. Mode "Yang berbeda" menampilkan 108 pelanggan yang dinilai berbeda oleh kedua metode.
+Atur umur, pendapatan, dan jumlah pembelian seorang pelanggan baru, lalu bandingkan tebakan Decision Tree dan KNN. Grafiknya berupa ruang 3D dengan sumbu pendapatan, jumlah pembelian, dan umur. Seret untuk memutarnya, atau pilih 2D untuk tampilan datar. Pada mode KNN, garis menunjukkan 15 tetangga terdekatnya. Mode "Yang berbeda" menampilkan 108 pelanggan yang dinilai berbeda oleh kedua metode.
 
 ![15 tetangga terdekat pada KNN](docs/tangkapan-layar/knn.webp)
 
@@ -60,13 +62,17 @@ Atur umur, pendapatan, dan jumlah pembelian seorang pelanggan baru, lalu banding
 
 ![Lima kelompok pengunjung mal](docs/tangkapan-layar/segmen.webp)
 
-Ubah K dari 1 sampai 10, atau jalankan K-Means dari titik awal acak dan lihat pusat kelompoknya bergerak di tiap putaran. Di bawahnya ada profil kelompok, grafik elbow, dan sebaran umur.
+Ubah K dari 1 sampai 10, atau jalankan K-Means dari titik awal acak dan lihat pusat kelompoknya bergerak di tiap putaran. Tampilan 3D menambahkan umur sebagai sumbu ketiga. Di bawahnya ada profil kelompok, grafik elbow, dan sebaran umur.
 
 ### Asosiasi
 
 ![Lima transaksi yang bisa diubah](docs/tangkapan-layar/asosiasi.webp)
 
-Centang barang di tiap transaksi, lalu atur support dan confidence minimum. Aturan dan lift-nya dihitung ulang. Isi kelima transaksi disusun dari tabel frekuensi di lembar jawaban UAS.
+Centang barang di tiap transaksi, lalu atur support dan confidence minimum. Aturan dan lift-nya dihitung ulang, lalu digambar sebagai peta antarbarang.
+
+![Peta aturan antarbarang](docs/tangkapan-layar/peta-aturan.webp)
+
+Isi kelima transaksi disusun dari tabel frekuensi di lembar jawaban UAS.
 
 ### Di HP
 

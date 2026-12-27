@@ -89,7 +89,7 @@ main { position: relative; }
 .topik.sorot { background: var(--ruang-2); }
 .topik.sorot .permata-ikon { transform: scale(1.18) rotate(-8deg); }
 #bumi { position: relative; align-self: stretch; min-height: 420px; margin-right: calc(var(--tepi) * -.6); }
-#bumi canvas { position: absolute; inset: 0; display: block; touch-action: pan-y; }
+#bumi canvas { position: absolute; inset: 0; display: block; touch-action: pan-y; mask: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent), linear-gradient(transparent, #000 8%, #000 94%, transparent); mask-composite: intersect; }
 .kredit { max-width: 84ch; color: var(--tinta-2); font-size: .94rem; }
 
 /* Papan utama tiap topik */
@@ -135,11 +135,24 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; background: v
 .pilih input:checked + span { background: var(--tua); color: var(--malam); }
 .pilih input:focus-visible + span { outline: 3px solid var(--tua); outline-offset: 3px; }
 
+.dimensi { flex: none; }
+.putaran { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.petunjuk { white-space: nowrap; font-size: .86rem; color: var(--tinta-2); }
+.petunjuk-segmen { font-size: .92rem; color: var(--tinta-2); }
+body:not(.ruang3) .petunjuk { visibility: hidden; }
+.ruang3 .hal:is([data-hal='loyalitas'], [data-hal='segmen']) .plot { cursor: grab; touch-action: pan-y; }
+.ruang3 .hal:is([data-hal='loyalitas'], [data-hal='segmen']) .plot:active { cursor: grabbing; }
+.hal:is([data-hal='loyalitas'], [data-hal='segmen']) .plot { height: clamp(330px, calc(100vh - 400px), 600px); }
+
 .simulator { gap: 12px; }
 .simulator dl { display: grid; gap: 10px; margin-top: 8px; }
 .simulator dl div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 15px; border-radius: 12px; background: var(--ruang-2); }
 .simulator dt { color: var(--tinta-2); font-size: .93rem; }
 .simulator dd { font-weight: 580; text-align: right; }
+
+/* Peta aturan */
+.peta .mengalir { stroke-dasharray: 2 26; stroke-linecap: round; animation: mengalir 1.5s linear infinite; }
+@keyframes mengalir { to { stroke-dashoffset: -28; } }
 
 /* Struk belanja */
 .struk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding-top: 16px; }
@@ -247,11 +260,14 @@ svg .kuat { fill: var(--tinta); font-weight: 580; }
   .struk > div { padding-inline: 6px; }
 }
 @media (max-width: 520px) {
+  .putaran { width: 100%; justify-content: space-between; }
+  .hal:is([data-hal='loyalitas'], [data-hal='segmen']) .plot { height: 350px; }
   .angka { grid-template-columns: repeat(3, auto); }
   .angka div:first-child { grid-column: 1 / -1; }
-  .pilih { display: flex; width: 100%; }
+  #mode-loyal { display: flex; width: 100%; }
   .pilih label { flex: 1 1 auto; }
   .pilih span { padding: 6px 6px; font-size: .87rem; text-align: center; }
+  .dimensi span { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

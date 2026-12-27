@@ -109,6 +109,8 @@
     const teks = $('#pesan').value.trim();
     const wadah = $('#hasil-pesan');
     const h = M.nilaiPesan(teks);
+    st.pesan = h.dikenal.length ? h.skor : null;
+    P.lukis();
     if (!teks || !h.dikenal.length) {
       wadah.replaceChildren(
         buat('p', { class: 'putusan' }, teks ? 'Belum bisa dinilai' : 'Tulis pesan dulu'),
@@ -178,7 +180,7 @@
       beda: `Kedua hasil berbeda pada ${jumlahBeda} dari 1.000 pelanggan`,
     };
     const sub = {
-      dt: 'Label Decision Tree di file Excel. Garis putus-putus adalah batas yang ditemukan pohon keputusan.',
+      dt: 'Label Decision Tree di file Excel. Garis putus-putus membatasi daerah loyal yang ditemukan pohon keputusan.',
       knn: 'Label KNN di file Excel. Garis dari pelanggan baru menuju 15 tetangga terdekatnya, dengan umur ikut dihitung.',
       beda: 'Butir yang menyala adalah pelanggan yang dinilai loyal oleh satu metode saja.',
     };
@@ -416,6 +418,60 @@
   const TRANSAKSI = [['Susu', 'Roti', 'Mentega'], ['Susu', 'Kopi'], ['Susu', 'Roti', 'Kopi'], ['Susu', 'Roti'], ['Roti', 'Mentega']];
   let transaksi;
 
+  // Barang sebagai permata, aturan satu ke satu sebagai lengkung yang mengalir.
+  const gambarPeta = (h) => {
+    const W = lebarGrafik('#peta', 1300);
+    const sempit = W < 560;
+    const H = sempit ? 400 : 330;
+    const letak = sempit
+      ? [[W * 0.24, 90], [W * 0.76, 90], [W * 0.24, 300], [W * 0.76, 300]]
+      : [[W * 0.36, 82], [W * 0.64, 82], [W * 0.15, 238], [W * 0.85, 238]];
+    const frekuensi = Object.fromEntries(h.himpunan.filter((x) => x.set.length === 1).map((x) => [x.set[0], x]));
+    const garis = [];
+    const tanda = [];
+    for (const a of h.aturan) {
+      if (a.kiri.length > 1 || a.kanan.length > 1) continue;
+      const [x1, y1] = letak[BARANG.indexOf(a.kiri[0])];
+      const [x2, y2] = letak[BARANG.indexOf(a.kanan[0])];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      const [nx, ny] = [-(y2 - y1) / d, (x2 - x1) / d];
+      const lengkung = Math.min(46, d * 0.2);
+      const [tx, ty] = [(x1 + x2) / 2 + nx * lengkung, (y1 + y2) / 2 + ny * lengkung];
+      const kuat = a.lift > 1.0001;
+      const jalan = `M${x1} ${y1}Q${tx} ${ty} ${x2} ${y2}`;
+      const tebal = 1.5 + a.confidence * 4;
+      const judul = `${a.kiri[0]} ke ${a.kanan[0]}`;
+      const isi = [`Lift ${angka(a.lift, 2)}`, `Confidence ${persen(a.confidence, 0)}, support ${persen(a.support, 0)}`];
+      const g = svg('g', {},
+        svg('path', { d: jalan, fill: 'none', stroke: kuat ? 'var(--tua)' : 'var(--muda)', 'stroke-width': tebal, opacity: kuat ? 0.42 : 0.4 }),
+        kuat ? svg('path', { d: jalan, class: 'mengalir', fill: 'none', stroke: '#fff', 'stroke-width': tebal }) : null,
+        svg('path', { d: jalan, fill: 'none', stroke: 'transparent', 'stroke-width': 22 }));
+      garis[kuat ? 'push' : 'unshift'](denganInfo(g, judul, ...isi));
+      if (kuat) {
+        const [lx, ly] = [(x1 + x2) / 4 + tx / 2, (y1 + y2) / 4 + ty / 2];
+        tanda.push(svg('g', { style: 'pointer-events:none' },
+          svg('rect', { x: lx - 24, y: ly - 13, width: 48, height: 26, rx: 9, fill: 'var(--ruang-2)' }),
+          svg('text', { x: lx, y: ly + 5, 'text-anchor': 'middle', class: 'kuat' }, angka(a.lift, 2))));
+      }
+    }
+    const simpul = BARANG.map((b, i) => {
+      const [x, y] = letak[i];
+      const f = frekuensi[b];
+      const r = 19 + (f ? f.support : 0) * 19;
+      const w = f ? 'var(--tua)' : 'var(--garis)';
+      return svg('g', { transform: `translate(${x} ${y})` },
+        svg('circle', { r: r * 2, fill: 'url(#sinar-peta)', opacity: f ? 0.75 : 0 }),
+        svg('path', { d: `M0 ${-r * 1.2}L${r} 0L0 ${r * 1.2}L${-r} 0z`, fill: w, stroke: 'var(--ruang)', 'stroke-width': 4 }),
+        svg('path', { d: `M0 ${-r * 1.2}L0 ${r * 1.2}L${-r} 0z`, fill: '#fff', opacity: f ? 0.36 : 0.08 }),
+        svg('text', { y: i < 2 ? -r * 1.2 - 32 : r * 1.2 + 26, 'text-anchor': 'middle', class: 'kuat', style: 'font-size:16px' }, b),
+        svg('text', { y: i < 2 ? -r * 1.2 - 14 : r * 1.2 + 44, 'text-anchor': 'middle' }, f ? `di ${f.n} transaksi` : 'di bawah minimum'));
+    });
+    $('#peta').replaceChildren(svg('svg', { class: 'peta', viewBox: `0 0 ${W} ${H}`, width: W, height: H, style: 'display:block;overflow:visible', role: 'img', 'aria-label': 'Peta aturan antarbarang. Rinciannya ada di tabel di bawah.' },
+      svg('defs', {}, svg('radialGradient', { id: 'sinar-peta' },
+        svg('stop', { offset: 0, 'stop-color': 'var(--tua)', 'stop-opacity': 0.6 }), svg('stop', { offset: 1, 'stop-color': 'var(--tua)', 'stop-opacity': 0 }))),
+      garis, tanda, simpul));
+  };
+
   const perbaruiAso = () => {
     const sup = +$('#sup').value / 100;
     const conf = +$('#conf').value / 100;
@@ -444,6 +500,7 @@
           buat('b', { style: `left:calc((100% - 48px) * ${Math.max(a.lift, 1) / maksLift} + 8px)` }, angka(a.lift, 2)))),
         persen(a.support, 0), persen(a.confidence, 0)]))] : []));
 
+    gambarPeta(h);
     batang($('#himpunan'), h.himpunan.map((s) => ({ nama: gabung(s.set), v: s.support, teks: persen(s.support, 0) })), 1, { nama: '150px' });
     if (!h.himpunan.length) $('#himpunan').append(buat('p', {}, 'Tidak ada yang mencapai support minimum.'));
   };
@@ -501,6 +558,22 @@
     });
   }
 
+  /* ---------- Tampilan 3D atau 2D ---------- */
+
+  const perbaruiDimensi = () => {
+    document.body.classList.toggle('ruang3', st.tiga);
+    for (const el of $$('.dimensi input')) el.checked = (el.value === '3') === st.tiga;
+    $('#arti-pusat').textContent = st.tiga ? 'Garis putih adalah pusat kelompok.' : 'Tanda silang adalah pusat kelompok.';
+  };
+  for (const el of $$('.dimensi')) {
+    el.addEventListener('change', (e) => {
+      const v = e.target.value === '3';
+      P.ubahDimensi(v);
+      perbaruiDimensi();
+    });
+  }
+  perbaruiDimensi();
+
   /* ---------- Pindah halaman ---------- */
 
   const HAL = ['ringkasan', ...P.HALAMAN];
@@ -513,6 +586,7 @@
       gambarElbow();
       gambarUmur(M.ringkasKlaster(st.label, st.k));
     }
+    if (hal === 'asosiasi') perbaruiAso();
   };
   let lebarLama = window.innerWidth;
   window.addEventListener('resize', () => {
